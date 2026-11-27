@@ -135,5 +135,5 @@ A suíte [CalculadoraIMCTests.cs](tests/ProjetoIMC.Tests/CalculadoraIMCTests.cs)
 
 ## 👤 Autor
 
-**Carlos Daniel Ramos Ferreira de Souza**  
+**Carlos Daniel**  
 Projeto desenvolvido para o curso do **SENAI** — Atividade de Planejamento, Casos de Teste e Testes de Unidade em C# / .NET.
