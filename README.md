@@ -23,6 +23,15 @@ O projeto segue o planejamento formal documentado segundo as referências **IEEE
 
 ---
 
+## 🖥️ Demonstração da Aplicação Web
+
+<div align="center">
+  <img src="docs/images/painel-web-imc.jpg" alt="Tela Web da Calculadora de IMC em funcionamento exibindo cálculo 22,86 (Peso normal), tabela ABESO destacada e resposta JSON da API C#" width="900" />
+  <p><em>Painel web interativo integrado à classe C# <code>CalculadoraIMC</code> (ASP.NET Core / .NET 8), exibindo cálculo em tempo real, escala ABESO, cenários rápidos (CT01–CT05), histórico e resposta JSON da API.</em></p>
+</div>
+
+---
+
 ## 🛠️ Tecnologias e Ferramentas Utilizadas
 
 | Ícone | Tecnologia / Padrão | Finalidade no Projeto |
@@ -59,6 +68,8 @@ Projeto_imc-Senai/
 │       └── ✅ CalculadoraIMCTests.cs                # Suíte com 42 cenários de teste automatizados
 └── 📚 docs/
     ├── 📝 Planejamento_Desenho_Testes_IMC.docx      # Plano de testes e especificação formal (Desafio 1)
+    ├── 🖼️ images/
+    │   └── painel-web-imc.jpg                       # Captura de tela da aplicação web em funcionamento
     └── 🎓 exemplos-aula/                            # Snippets originais de referência (MSTest / xUnit)
         ├── Operacoes.cs
         ├── Teste (1).cs
