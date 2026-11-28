@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de IMC • Tabela ABESO (SENAI)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.07);
+
+      --c-abaixo: #0ea5e9;
+      --c-normal: #10b981;
+      --c-sobrepeso: #f59e0b;
+      --c-ob1: #f97316;
+      --c-ob2: #ef4444;
+      --c-ob3: #9333ea;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 85%, rgba(16, 185, 129, 0.08), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 18px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .badge strong { color: var(--primary); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 500px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 44px 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-soft);
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .unit {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    button.btn-primary {
+      flex: 1;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    button.btn-primary:hover { background: var(--primary-hover); }
+    button.btn-primary:active { transform: scale(0.99); }
+
+    button.btn-ghost {
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    button.btn-ghost:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .presets-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+
+    .chip.danger:hover {
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .result-box {
+      border-radius: 14px;
+      padding: 20px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      margin-bottom: 18px;
+      transition: all 0.2s ease;
+    }
+
+    .result-box.hidden { display: none; }
+
+    .result-box.error {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .imc-value {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .status-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .result-meta {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .scale-wrap {
+      margin-top: 16px;
+    }
+
+    .scale-bar {
+      position: relative;
+      display: grid;
+      grid-template-columns: 18.5fr 6.5fr 5fr 5fr 5fr 10fr;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      gap: 2px;
+    }
+
+    .seg-1 { background: var(--c-abaixo); }
+    .seg-2 { background: var(--c-normal); }
+    .seg-3 { background: var(--c-sobrepeso); }
+    .seg-4 { background: var(--c-ob1); }
+    .seg-5 { background: var(--c-ob2); }
+    .seg-6 { background: var(--c-ob3); }
+
+    .pointer-track {
+      position: relative;
+      height: 16px;
+      margin-top: 4px;
+    }
+
+    .pointer {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 10px solid var(--text);
+      transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tr.active-row {
+      background: #eff6ff;
+      font-weight: 700;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .api-log {
+      margin-top: 18px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      overflow-x: auto;
+    }
+
+    .api-log-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      color: #94a3b8;
+      font-size: 0.72rem;
+    }
+
+    .http-tag {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    .http-ok { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .http-err { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    .history-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      padding: 8px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .history-item code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">⚖️</div>
+        <div>
+          <h1>Calculadora de IMC — Painel de Testes</h1>
+          <p>Interface conectada diretamente à classe C# <code>CalculadoraIMC</code> (.NET 8)</p>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge">Back-End: <strong>C# / .NET 8</strong></span>
+        <span class="badge">Referência: <strong>Tabela ABESO</strong></span>
+        <span class="badge">Endpoint: <strong>POST /api/imc/calcular</strong></span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Coluna Esquerda: Formulário + Presets + Resultado -->
+      <section class="card">
+        <h2 class="card-title">🧮 Testar Cálculo e Classificação</h2>
+        <p class="card-subtitle">Informe peso e altura ou clique em um dos cenários de teste (CT01 a CT05) abaixo.</p>
+
+        <form id="imcForm" novalidate>
+          <div class="form-row">
+            <div>
+              <label for="peso">Peso</label>
+              <div class="input-wrap">
+                <input id="peso" type="text" inputmode="decimal" value="70" placeholder="Ex: 70" required />
+                <span class="unit">kg</span>
+              </div>
+            </div>
+            <div>
+              <label for="altura">Altura</label>
+              <div class="input-wrap">
+                <input id="altura" type="text" inputmode="decimal" value="1.75" placeholder="Ex: 1,75" required />
+                <span class="unit">m</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn-primary">Calcular IMC</button>
+            <button type="button" id="btnLimpar" class="btn-ghost">Limpar</button>
+          </div>
+        </form>
+
+        <!-- Resultado -->
+        <div id="resultBox" class="result-box hidden">
+          <div class="result-header">
+            <div id="imcNumber" class="imc-value">22.86</div>
+            <span id="statusPill" class="status-pill">Peso normal</span>
+          </div>
+          <p id="resultMeta" class="result-meta"></p>
+
+          <div id="scaleWrap" class="scale-wrap">
+            <div class="scale-bar">
+              <div class="seg-1" title="Abaixo do peso (&lt; 18,5)"></div>
+              <div class="seg-2" title="Peso normal (18,5 - 24,99)"></div>
+              <div class="seg-3" title="Sobrepeso (25,0 - 29,99)"></div>
+              <div class="seg-4" title="Obesidade grau I (30,0 - 34,99)"></div>
+              <div class="seg-5" title="Obesidade grau II (35,0 - 39,99)"></div>
+              <div class="seg-6" title="Obesidade grau III (&gt;= 40,0)"></div>
+            </div>
+            <div class="pointer-track">
+              <div id="scalePointer" class="pointer" style="left: 40%;"></div>
+            </div>
+            <div class="scale-labels">
+              <span>0</span><span>18.5</span><span>25</span><span>30</span><span>35</span><span>40</span><span>50+</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Presets rápidos dos Casos de Teste -->
+        <div class="presets-label">⚡ Cenários Rápidos (Casos de Teste)</div>
+        <div class="presets">
+          <button type="button" class="chip" data-peso="50" data-altura="1.70">CT01.1 Abaixo (50 / 1.70)</button>
+          <button type="button" class="chip" data-peso="70" data-altura="1.75">CT01.2 Normal (70 / 1.75)</button>
+          <button type="button" class="chip" data-peso="64" data-altura="1.60">CT01.3 Limite 25.00</button>
+          <button type="button" class="chip" data-peso="80" data-altura="1.75">CT01.4 Sobrepeso (80 / 1.75)</button>
+          <button type="button" class="chip" data-peso="95" data-altura="1.70">CT05 Obesidade I (95 / 1.70)</button>
+          <button type="button" class="chip" data-peso="110" data-altura="1.75">CT01.6 Obesidade II</button>
+          <button type="button" class="chip" data-peso="130" data-altura="1.70">CT01.7 Obesidade III</button>
+          <button type="button" class="chip danger" data-peso="0" data-altura="1.70">CT02 Peso = 0</button>
+          <button type="button" class="chip danger" data-peso="-60" data-altura="1.70">CT02 Peso Negativo</button>
+          <button type="button" class="chip danger" data-peso="70" data-altura="0">CT02 Altura = 0</button>
+          <button type="button" class="chip danger" data-peso="70" data-altura="-1.70">CT02 Altura Negativa</button>
+        </div>
+
+        <!-- Retorno bruto da API C# -->
+        <div class="api-log">
+          <div class="api-log-head">
+            <span>RESPOSTA DA API C# (JSON)</span>
+            <span id="httpTag" class="http-tag http-ok">AGUARDANDO</span>
+          </div>
+          <pre id="jsonOutput">{ "status": "Clique em Calcular IMC ou escolha um cenário acima." }</pre>
+        </div>
+      </section>
+
+      <!-- Coluna Direita: Tabela ABESO + Histórico -->
+      <section class="card">
+        <h2 class="card-title">📊 Tabela Oficial ABESO</h2>
+        <p class="card-subtitle">A faixa correspondente ao IMC calculado é destacada automaticamente.</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Classificação</th>
+              <th>Faixa de IMC</th>
+            </tr>
+          </thead>
+          <tbody id="abesoTable">
+            <tr data-classificacao="Abaixo do peso">
+              <td><span class="dot" style="background: var(--c-abaixo);"></span>Abaixo do peso</td>
+              <td><code>&lt; 18,5</code></td>
+            </tr>
+            <tr data-classificacao="Peso normal">
+              <td><span class="dot" style="background: var(--c-normal);"></span>Peso normal</td>
+              <td><code>18,5 – 24,99</code></td>
+            </tr>
+            <tr data-classificacao="Sobrepeso">
+              <td><span class="dot" style="background: var(--c-sobrepeso);"></span>Sobrepeso</td>
+              <td><code>25,0 – 29,99</code></td>
+            </tr>
+            <tr data-classificacao="Obesidade grau I">
+              <td><span class="dot" style="background: var(--c-ob1);"></span>Obesidade grau I</td>
+              <td><code>30,0 – 34,99</code></td>
+            </tr>
+            <tr data-classificacao="Obesidade grau II">
+              <td><span class="dot" style="background: var(--c-ob2);"></span>Obesidade grau II</td>
+              <td><code>35,0 – 39,99</code></td>
+            </tr>
+            <tr data-classificacao="Obesidade grau III">
+              <td><span class="dot" style="background: var(--c-ob3);"></span>Obesidade grau III</td>
+              <td><code>&gt;= 40,0</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="margin-top: 22px;">
+          <h3 class="card-title" style="font-size: 0.95rem;">🕒 Histórico de Testes Executados</h3>
+          <div id="historyList" class="history-list">
+            <div class="history-item" style="color: var(--text-muted); justify-content: center;">
+              Nenhum teste executado ainda nesta sessão.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const coresPorClassificacao = {
+      'Abaixo do peso': '#0ea5e9',
+      'Peso normal': '#10b981',
+      'Sobrepeso': '#f59e0b',
+      'Obesidade grau I': '#f97316',
+      'Obesidade grau II': '#ef4444',
+      'Obesidade grau III': '#9333ea'
+    };
+
+    const form = document.getElementById('imcForm');
+    const pesoInput = document.getElementById('peso');
+    const alturaInput = document.getElementById('altura');
+    const resultBox = document.getElementById('resultBox');
+    const imcNumber = document.getElementById('imcNumber');
+    const statusPill = document.getElementById('statusPill');
+    const resultMeta = document.getElementById('resultMeta');
+    const scaleWrap = document.getElementById('scaleWrap');
+    const scalePointer = document.getElementById('scalePointer');
+    const jsonOutput = document.getElementById('jsonOutput');
+    const httpTag = document.getElementById('httpTag');
+    const abesoRows = document.querySelectorAll('#abesoTable tr');
+    const historyList = document.getElementById('historyList');
+    const historico = [];
+
+    function parseNumero(valor) {
+      const normalizado = String(valor).trim().replace(',', '.');
+      if (normalizado === '') return NaN;
+      return Number(normalizado);
+    }
+
+    function destacarFaixa(classificacao) {
+      abesoRows.forEach(row => {
+        row.classList.toggle('active-row', row.dataset.classificacao === classificacao);
+      });
+    }
+
+    function adicionarHistorico(entrada, statusTexto, ok) {
+      historico.unshift({ entrada, statusTexto, ok });
+      if (historico.length > 8) historico.pop();
+
+      historyList.innerHTML = historico.map(item => `
+        <div class="history-item">
+          <code>${item.entrada}</code>
+          <span style="font-weight: 700; color: ${item.ok ? '#059669' : '#dc2626'};">${item.statusTexto}</span>
+        </div>
+      `).join('');
+    }
+
+    async function executarCalculo() {
+      const peso = parseNumero(pesoInput.value);
+      const altura = parseNumero(alturaInput.value);
+
+      if (Number.isNaN(peso) || Number.isNaN(altura)) {
+        resultBox.classList.remove('hidden');
+        resultBox.classList.add('error');
+        scaleWrap.style.display = 'none';
+        imcNumber.textContent = 'Erro';
+        imcNumber.style.color = '#dc2626';
+        statusPill.textContent = 'Entrada inválida';
+        statusPill.style.background = '#dc2626';
+        resultMeta.textContent = 'Digite valores numéricos válidos para peso e altura.';
+        httpTag.textContent = 'VALIDAÇÃO LOCAL';
+        httpTag.className = 'http-tag http-err';
+        jsonOutput.textContent = JSON.stringify({ erro: 'Peso e altura devem ser numéricos.' }, null, 2);
+        destacarFaixa('');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/imc/calcular', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ peso, altura })
+        });
+
+        const data = await response.json();
+        jsonOutput.textContent = JSON.stringify(data, null, 2);
+        resultBox.classList.remove('hidden');
+
+        if (response.ok) {
+          const cor = coresPorClassificacao[data.classificacao] || '#2563eb';
+          resultBox.classList.remove('error');
+          scaleWrap.style.display = 'block';
+          imcNumber.textContent = data.imc.toFixed(2).replace('.', ',');
+          imcNumber.style.color = cor;
+          statusPill.textContent = data.classificacao;
+          statusPill.style.background = cor;
+          resultMeta.textContent = `Peso: ${data.peso} kg • Altura: ${data.altura} m • Fórmula: ${data.peso} / (${data.altura}²)`;
+
+          const percentual = Math.max(0, Math.min(100, (data.imc / 50) * 100));
+          scalePointer.style.left = `${percentual}%`;
+
+          httpTag.textContent = `HTTP ${response.status} OK`;
+          httpTag.className = 'http-tag http-ok';
+          destacarFaixa(data.classificacao);
+          adicionarHistorico(`(${data.peso} kg, ${data.altura} m)`, `IMC ${data.imc.toFixed(2)} • ${data.classificacao}`, true);
+        } else {
+          resultBox.classList.add('error');
+          scaleWrap.style.display = 'none';
+          imcNumber.textContent = '400';
+          imcNumber.style.color = '#dc2626';
+          statusPill.textContent = data.tipoExcecao || 'ArgumentException';
+          statusPill.style.background = '#dc2626';
+          resultMeta.textContent = `${data.erro} (parâmetro: ${data.parametro})`;
+
+          httpTag.textContent = `HTTP ${response.status} BAD REQUEST`;
+          httpTag.className = 'http-tag http-err';
+          destacarFaixa('');
+          adicionarHistorico(`(${peso} kg, ${altura} m)`, `ArgumentException (${data.parametro})`, false);
+        }
+      } catch (err) {
+        resultBox.classList.remove('hidden');
+        resultBox.classList.add('error');
+        scaleWrap.style.display = 'none';
+        imcNumber.textContent = 'Offline';
+        statusPill.textContent = 'Erro de conexão';
+        statusPill.style.background = '#dc2626';
+        resultMeta.textContent = 'Não foi possível comunicar com o servidor .NET.';
+        httpTag.textContent = 'ERRO DE REDE';
+        httpTag.className = 'http-tag http-err';
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      executarCalculo();
+    });
+
+    document.getElementById('btnLimpar').addEventListener('click', () => {
+      pesoInput.value = '';
+      alturaInput.value = '';
+      resultBox.classList.add('hidden');
+      destacarFaixa('');
+      pesoInput.focus();
+    });
+
+    document.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pesoInput.value = btn.dataset.peso;
+        alturaInput.value = btn.dataset.altura;
+        executarCalculo();
+      });
+    });
+
+    // Executa o cenário inicial (CT01.2) ao carregar a página
+    executarCalculo();
+  </script>
+</body>
+</html>

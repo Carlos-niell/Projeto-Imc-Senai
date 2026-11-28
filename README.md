@@ -6,6 +6,7 @@
 
 ![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white)
 ![.NET 8](https://img.shields.io/badge/.NET%208.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
 ![MSTest](https://img.shields.io/badge/MSTest%204-0078D4?style=for-the-badge&logo=visualstudio&logoColor=white)
 ![ABESO](https://img.shields.io/badge/Tabela-ABESO-2EA44F?style=for-the-badge)
 ![Testes](https://img.shields.io/badge/Testes-42%20Cen%C3%A1rios-brightgreen?style=for-the-badge&logo=checkmarx&logoColor=white)
@@ -27,6 +28,7 @@ O projeto segue o planejamento formal documentado segundo as referências **IEEE
 | Ícone | Tecnologia / Padrão | Finalidade no Projeto |
 | :---: | --- | --- |
 | 🟣 | **C# (.NET 8.0)** | Linguagem e runtime utilizados na biblioteca de regras de negócio (`ProjetoIMC`). |
+| 🌐 | **ASP.NET Core Minimal API + HTML/CSS/JS** | Interface web interativa (`ProjetoIMC.Web`) integrada diretamente à classe C# `CalculadoraIMC` para testes manuais e visuais. |
 | 🧪 | **MSTest 4 (`Microsoft.VisualStudio.TestTools.UnitTesting`)** | Framework oficial da Microsoft para escrita, parametrização (`[DataRow]`) e execução dos testes unitários. |
 | 📐 | **Padrão AAA (Arrange, Act, Assert)** | Organização clara e legível de cada teste de unidade. |
 | 📊 | **Tabela ABESO** | Referência clínica oficial para as 6 faixas de classificação do IMC. |
@@ -44,9 +46,13 @@ Projeto_imc-Senai/
 ├── 🚫 .gitignore                                    # Arquivos ignorados pelo Git (bin/, obj/, etc.)
 ├── 🧩 ProjetoIMC.sln                                # Solução .NET reunindo código e testes
 ├── 📦 src/
-│   └── ProjetoIMC/
-│       ├── ⚙️ ProjetoIMC.csproj                     # Biblioteca de classes (.NET 8.0)
-│       └── 🧮 CalculadoraIMC.cs                     # Cálculo, validações e classificação ABESO
+│   ├── ProjetoIMC/
+│   │   ├── ⚙️ ProjetoIMC.csproj                     # Biblioteca de classes (.NET 8.0)
+│   │   └── 🧮 CalculadoraIMC.cs                     # Cálculo, validações e classificação ABESO
+│   └── ProjetoIMC.Web/
+│       ├── ⚙️ ProjetoIMC.Web.csproj                 # Aplicação Web ASP.NET Core (.NET 8.0)
+│       ├── 🚀 Program.cs                            # Endpoints REST (/api/imc/calcular)
+│       └── 🌐 wwwroot/index.html                    # Tela web interativa com escala ABESO e presets
 ├── 🧪 tests/
 │   └── ProjetoIMC.Tests/
 │       ├── ⚙️ ProjetoIMC.Tests.csproj               # Projeto de testes MSTest (.NET 8.0)
@@ -123,6 +129,14 @@ A suíte [CalculadoraIMCTests.cs](tests/ProjetoIMC.Tests/CalculadoraIMCTests.cs)
    ```bash
    dotnet test ProjetoIMC.sln --filter "ClassificarIMC" --verbosity normal
    ```
+
+4. **Abrir a tela web interativa para testar visualmente:**
+   ```bash
+   dotnet run --project src/ProjetoIMC.Web
+   ```
+   Em seguida, acesse no navegador: `http://localhost:5050` 🌐
+
+   > 💡 **Recursos da tela web:** cálculo em tempo real usando a classe C# `CalculadoraIMC`, barra visual das 6 faixas ABESO, botões rápidos com os cenários de teste (`CT01`–`CT05`, incluindo entradas inválidas), histórico da sessão e visualizador da resposta JSON da API.
 
 ---
 
