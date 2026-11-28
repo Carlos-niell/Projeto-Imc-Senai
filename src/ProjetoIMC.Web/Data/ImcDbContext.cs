@@ -3,10 +3,8 @@ using ProjetoIMC.Web.Models;
 
 namespace ProjetoIMC.Web.Data;
 
-/// <summary>
 /// Contexto do Entity Framework Core responsável pelo mapeamento objeto-relacional
 /// dos registros de cálculo de IMC.
-/// </summary>
 public class ImcDbContext : DbContext
 {
     public ImcDbContext(DbContextOptions<ImcDbContext> options)
