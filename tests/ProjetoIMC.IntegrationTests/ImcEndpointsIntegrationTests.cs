@@ -8,9 +8,7 @@ using System.Threading.Tasks;
 
 namespace ProjetoIMC.IntegrationTests;
 
-/// <summary>
 /// Testes de integração para os endpoints de cálculo, classificação e interface estática da API Web.
-/// </summary>
 [TestClass]
 public class ImcEndpointsIntegrationTests
 {
