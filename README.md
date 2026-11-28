@@ -198,6 +198,7 @@ Durante a execução e ampliação dos testes de unidade e integração, foram i
 
 ## 📚 Documentação Complementar
 
+- 📮 **Collection do Postman (v2.1 com scripts de teste):** [`docs/postman/ProjetoIMC.postman_collection.json`](docs/postman/ProjetoIMC.postman_collection.json)
 - 📝 **Plano e Desenho de Testes (Word):** [`docs/Planejamento_Desenho_Testes_IMC.docx`](docs/Planejamento_Desenho_Testes_IMC.docx)
 - 🎓 **Exemplos de Aula (MSTest e xUnit):** [`docs/exemplos-aula/`](docs/exemplos-aula/)
 

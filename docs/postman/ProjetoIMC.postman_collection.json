@@ -1,0 +1,745 @@
+{
+  "info": {
+    "_postman_id": "8e3b9f50-4a8e-4d1a-9f5c-2b6b7d1a4c01",
+    "name": "Projeto IMC SENAI - API + EF Core",
+    "description": "Collection Postman v2.1 para testar todos os endpoints da API Web ASP.NET Core (.NET 8) integrada ao Entity Framework Core (SQLite). Suporta execução individual ou automatizada via Collection Runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5050",
+      "type": "string"
+    },
+    {
+      "key": "registroId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Cálculo e Classificação (/api/imc)",
+      "item": [
+        {
+          "name": "POST Calcular IMC - Peso normal (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Retorna IMC 22.86 e Peso normal', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.peso).to.eql(70);",
+                  "    pm.expect(data.altura).to.eql(1.75);",
+                  "    pm.expect(data.imc).to.eql(22.86);",
+                  "    pm.expect(data.classificacao).to.eql('Peso normal');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"peso\": 70,\n  \"altura\": 1.75\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/imc/calcular",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "imc",
+                "calcular"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Calcular IMC - Fronteira Sobrepeso 25.00 (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Fronteira exata 25.00 classifica como Sobrepeso', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.imc).to.eql(25);",
+                  "    pm.expect(data.classificacao).to.eql('Sobrepeso');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"peso\": 64,\n  \"altura\": 1.60\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/imc/calcular",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "imc",
+                "calcular"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Calcular IMC - Peso zero inválido (400 Bad Request)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Retorna ErroResponse para parâmetro peso', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.parametro).to.eql('peso');",
+                  "    pm.expect(data.tipoExcecao).to.eql('ArgumentException');",
+                  "    pm.expect(data.erro).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"peso\": 0,\n  \"altura\": 1.75\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/imc/calcular",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "imc",
+                "calcular"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Calcular IMC - JSON malformado (400 Bad Request)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Retorna ErroResponse padronizado para body inválido', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.parametro).to.eql('body');",
+                  "    pm.expect(data.erro).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"peso\": \"invalido\",\n  \"altura\": 1.75\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/imc/calcular",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "imc",
+                "calcular"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Classificar IMC - Obesidade grau I (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('IMC 30.00 classifica como Obesidade grau I', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.imc).to.eql(30);",
+                  "    pm.expect(data.classificacao).to.eql('Obesidade grau I');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imc\": 30.0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/imc/classificar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "imc",
+                "classificar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Classificar IMC - Valor negativo inválido (400 Bad Request)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Retorna ErroResponse para parâmetro imc', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.parametro).to.eql('imc');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imc\": -5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/imc/classificar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "imc",
+                "classificar"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. CRUD Registros com EF Core (/api/registros)",
+      "item": [
+        {
+          "name": "POST Criar Registro IMC (201 Created)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Salva registro via EF Core e armazena registroId', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.id).to.be.above(0);",
+                  "    pm.expect(data.nomePaciente).to.eql('Maria Silva');",
+                  "    pm.expect(data.imc).to.eql(32.87);",
+                  "    pm.expect(data.classificacao).to.eql('Obesidade grau I');",
+                  "    pm.collectionVariables.set('registroId', String(data.id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomePaciente\": \"Maria Silva\",\n  \"peso\": 95,\n  \"altura\": 1.70\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/registros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registros"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Criar Registro - Dados inválidos (400 Bad Request)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Rejeita peso negativo sem persistir', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.parametro).to.eql('peso');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomePaciente\": \"Teste Inválido\",\n  \"peso\": -60,\n  \"altura\": 1.70\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/registros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registros"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Listar Todos os Registros (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Retorna lista contendo o registro recém-criado', function () {",
+                  "    const lista = pm.response.json();",
+                  "    const id = Number(pm.collectionVariables.get('registroId'));",
+                  "    pm.expect(lista).to.be.an('array');",
+                  "    pm.expect(lista.some(r => r.id === id)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/registros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registros"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Filtrar Registros por Classificação (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Todos os registros retornados são Obesidade grau I', function () {",
+                  "    const lista = pm.response.json();",
+                  "    pm.expect(lista).to.be.an('array').and.not.empty;",
+                  "    lista.forEach(item => pm.expect(item.classificacao).to.eql('Obesidade grau I'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/registros?classificacao=Obesidade%20grau%20I",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registros"
+              ],
+              "query": [
+                {
+                  "key": "classificacao",
+                  "value": "Obesidade grau I"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Buscar Registro por ID (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Retorna o registro correspondente ao registroId', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.id).to.eql(Number(pm.collectionVariables.get('registroId')));",
+                  "    pm.expect(data.nomePaciente).to.eql('Maria Silva');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/registros/{{registroId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registros",
+                "{{registroId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Buscar Registro Inexistente (404 Not Found)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/registros/99999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registros",
+                "99999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Atualizar Registro e Recalcular IMC (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Atualiza nome, recalcula IMC para 22.86 e classifica como Peso normal', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.id).to.eql(Number(pm.collectionVariables.get('registroId')));",
+                  "    pm.expect(data.nomePaciente).to.eql('Maria Silva Atualizada');",
+                  "    pm.expect(data.imc).to.eql(22.86);",
+                  "    pm.expect(data.classificacao).to.eql('Peso normal');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomePaciente\": \"Maria Silva Atualizada\",\n  \"peso\": 70,\n  \"altura\": 1.75\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/registros/{{registroId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registros",
+                "{{registroId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Atualizar Registro - Altura inválida (400 Bad Request)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Retorna erro para parâmetro altura', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.parametro).to.eql('altura');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomePaciente\": \"Maria Silva\",\n  \"peso\": 70,\n  \"altura\": 0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/registros/{{registroId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registros",
+                "{{registroId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Resumo Estatístico EF Core (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Retorna totalRegistros, mediaImc e porClassificacao', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.totalRegistros).to.be.above(0);",
+                  "    pm.expect(data.mediaImc).to.be.above(0);",
+                  "    pm.expect(data.porClassificacao).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/registros/resumo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registros",
+                "resumo"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Remover Registro por ID (204 No Content)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/registros/{{registroId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registros",
+                "{{registroId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Confirmar Remoção após DELETE (404 Not Found)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found após remoção', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/registros/{{registroId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registros",
+                "{{registroId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
