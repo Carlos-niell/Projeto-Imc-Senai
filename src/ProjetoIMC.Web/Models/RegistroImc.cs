@@ -2,9 +2,7 @@ using System;
 
 namespace ProjetoIMC.Web.Models;
 
-/// <summary>
 /// Entidade persistida via Entity Framework Core representando um cálculo de IMC realizado.
-/// </summary>
 public class RegistroImc
 {
     public int Id { get; set; }
