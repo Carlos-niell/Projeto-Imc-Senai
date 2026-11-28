@@ -356,13 +356,22 @@
     }
 
     .scale-labels {
-      display: flex;
-      justify-content: space-between;
+      position: relative;
+      height: 18px;
       font-size: 0.72rem;
       font-family: 'JetBrains Mono', monospace;
       color: var(--text-muted);
       margin-top: 2px;
     }
+
+    .scale-labels span {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+    }
+
+    .scale-labels span:first-child { transform: translateX(0); }
+    .scale-labels span:last-child { transform: translateX(-100%); }
 
     table {
       width: 100%;
@@ -469,8 +478,8 @@
       </div>
       <div class="badges">
         <span class="badge">Back-End: <strong>C# / .NET 8</strong></span>
+        <span class="badge">ORM: <strong>EF Core (SQLite)</strong></span>
         <span class="badge">Referência: <strong>Tabela ABESO</strong></span>
-        <span class="badge">Endpoint: <strong>POST /api/imc/calcular</strong></span>
       </div>
     </header>
 
@@ -478,9 +487,13 @@
       <!-- Coluna Esquerda: Formulário + Presets + Resultado -->
       <section class="card">
         <h2 class="card-title">🧮 Testar Cálculo e Classificação</h2>
-        <p class="card-subtitle">Informe peso e altura ou clique em um dos cenários de teste (CT01 a CT05) abaixo.</p>
+        <p class="card-subtitle">Informe peso e altura para calcular e salvar via Entity Framework Core, ou clique em um cenário (CT01–CT05).</p>
 
         <form id="imcForm" novalidate>
+          <div style="margin-bottom: 14px;">
+            <label for="nomePaciente">Nome do paciente (opcional)</label>
+            <input id="nomePaciente" type="text" maxlength="100" placeholder="Ex: Maria Silva" />
+          </div>
           <div class="form-row">
             <div>
               <label for="peso">Peso</label>
@@ -499,7 +512,7 @@
           </div>
 
           <div class="actions">
-            <button type="submit" class="btn-primary">Calcular IMC</button>
+            <button type="submit" class="btn-primary">Calcular e Salvar (EF Core)</button>
             <button type="button" id="btnLimpar" class="btn-ghost">Limpar</button>
           </div>
         </form>
@@ -525,7 +538,13 @@
               <div id="scalePointer" class="pointer" style="left: 40%;"></div>
             </div>
             <div class="scale-labels">
-              <span>0</span><span>18.5</span><span>25</span><span>30</span><span>35</span><span>40</span><span>50+</span>
+              <span style="left: 0%;">0</span>
+              <span style="left: 37%;">18.5</span>
+              <span style="left: 50%;">25</span>
+              <span style="left: 60%;">30</span>
+              <span style="left: 70%;">35</span>
+              <span style="left: 80%;">40</span>
+              <span style="left: 100%;">50+</span>
             </div>
           </div>
         </div>
@@ -537,7 +556,7 @@
           <button type="button" class="chip" data-peso="70" data-altura="1.75">CT01.2 Normal (70 / 1.75)</button>
           <button type="button" class="chip" data-peso="64" data-altura="1.60">CT01.3 Limite 25.00</button>
           <button type="button" class="chip" data-peso="80" data-altura="1.75">CT01.4 Sobrepeso (80 / 1.75)</button>
-          <button type="button" class="chip" data-peso="95" data-altura="1.70">CT05 Obesidade I (95 / 1.70)</button>
+          <button type="button" class="chip" data-peso="95" data-altura="1.70">CT01.5 Obesidade I (95 / 1.70)</button>
           <button type="button" class="chip" data-peso="110" data-altura="1.75">CT01.6 Obesidade II</button>
           <button type="button" class="chip" data-peso="130" data-altura="1.70">CT01.7 Obesidade III</button>
           <button type="button" class="chip danger" data-peso="0" data-altura="1.70">CT02 Peso = 0</button>
@@ -597,10 +616,10 @@
         </table>
 
         <div style="margin-top: 22px;">
-          <h3 class="card-title" style="font-size: 0.95rem;">🕒 Histórico de Testes Executados</h3>
+          <h3 class="card-title" style="font-size: 0.95rem;">🗄️ Histórico Persistido (EF Core / SQLite)</h3>
           <div id="historyList" class="history-list">
             <div class="history-item" style="color: var(--text-muted); justify-content: center;">
-              Nenhum teste executado ainda nesta sessão.
+              Nenhum registro salvo ainda.
             </div>
           </div>
         </div>
@@ -619,6 +638,7 @@
     };
 
     const form = document.getElementById('imcForm');
+    const nomePacienteInput = document.getElementById('nomePaciente');
     const pesoInput = document.getElementById('peso');
     const alturaInput = document.getElementById('altura');
     const resultBox = document.getElementById('resultBox');
@@ -631,7 +651,6 @@
     const httpTag = document.getElementById('httpTag');
     const abesoRows = document.querySelectorAll('#abesoTable tr');
     const historyList = document.getElementById('historyList');
-    const historico = [];
 
     function parseNumero(valor) {
       const normalizado = String(valor).trim().replace(',', '.');
@@ -645,23 +664,85 @@
       });
     }
 
-    function adicionarHistorico(entrada, statusTexto, ok) {
-      historico.unshift({ entrada, statusTexto, ok });
-      if (historico.length > 8) historico.pop();
+    function renderizarHistorico(registros) {
+      historyList.replaceChildren();
 
-      historyList.innerHTML = historico.map(item => `
-        <div class="history-item">
-          <code>${item.entrada}</code>
-          <span style="font-weight: 700; color: ${item.ok ? '#059669' : '#dc2626'};">${item.statusTexto}</span>
-        </div>
-      `).join('');
+      if (!registros || registros.length === 0) {
+        const vazio = document.createElement('div');
+        vazio.className = 'history-item';
+        vazio.style.color = 'var(--text-muted)';
+        vazio.style.justifyContent = 'center';
+        vazio.textContent = 'Nenhum registro salvo no banco ainda.';
+        historyList.appendChild(vazio);
+        return;
+      }
+
+      registros.slice(0, 8).forEach(reg => {
+        const item = document.createElement('div');
+        item.className = 'history-item';
+
+        const esquerda = document.createElement('code');
+        const prefixo = reg.nomePaciente ? `${reg.nomePaciente} • ` : `#${reg.id} • `;
+        esquerda.textContent = `${prefixo}(${reg.peso} kg, ${reg.altura} m)`;
+
+        const direita = document.createElement('div');
+        direita.style.display = 'flex';
+        direita.style.alignItems = 'center';
+        direita.style.gap = '8px';
+
+        const status = document.createElement('span');
+        status.style.fontWeight = '700';
+        status.style.color = coresPorClassificacao[reg.classificacao] || '#059669';
+        status.textContent = `IMC ${Number(reg.imc).toFixed(2)} • ${reg.classificacao}`;
+
+        const btnRemover = document.createElement('button');
+        btnRemover.type = 'button';
+        btnRemover.title = 'Excluir registro';
+        btnRemover.textContent = '×';
+        btnRemover.style.border = 'none';
+        btnRemover.style.background = 'transparent';
+        btnRemover.style.color = '#94a3b8';
+        btnRemover.style.cursor = 'pointer';
+        btnRemover.style.fontSize = '1rem';
+        btnRemover.style.fontWeight = '700';
+        btnRemover.addEventListener('click', () => excluirRegistro(reg.id));
+
+        direita.appendChild(status);
+        direita.appendChild(btnRemover);
+        item.appendChild(esquerda);
+        item.appendChild(direita);
+        historyList.appendChild(item);
+      });
     }
 
-    async function executarCalculo() {
+    async function carregarHistorico() {
+      try {
+        const response = await fetch('/api/registros');
+        if (!response.ok) return;
+        const registros = await response.json();
+        renderizarHistorico(registros);
+      } catch {
+        // Mantém estado atual caso o servidor esteja indisponível
+      }
+    }
+
+    async function excluirRegistro(id) {
+      try {
+        const response = await fetch(`/api/registros/${id}`, { method: 'DELETE' });
+        if (response.ok) {
+          await carregarHistorico();
+        }
+      } catch {
+        // Silencioso em erro de rede
+      }
+    }
+
+    async function executarCalculo({ salvarNoBanco = true } = {}) {
       const peso = parseNumero(pesoInput.value);
       const altura = parseNumero(alturaInput.value);
+      const nomePaciente = nomePacienteInput.value.trim() || null;
 
-      if (Number.isNaN(peso) || Number.isNaN(altura)) {
+      if (!Number.isFinite(peso) || !Number.isFinite(altura)) {
         resultBox.classList.remove('hidden');
         resultBox.classList.add('error');
         scaleWrap.style.display = 'none';
@@ -669,19 +750,22 @@
         imcNumber.style.color = '#dc2626';
         statusPill.textContent = 'Entrada inválida';
         statusPill.style.background = '#dc2626';
-        resultMeta.textContent = 'Digite valores numéricos válidos para peso e altura.';
+        resultMeta.textContent = 'Digite valores numéricos finitos válidos para peso e altura.';
         httpTag.textContent = 'VALIDAÇÃO LOCAL';
         httpTag.className = 'http-tag http-err';
-        jsonOutput.textContent = JSON.stringify({ erro: 'Peso e altura devem ser numéricos.' }, null, 2);
+        jsonOutput.textContent = JSON.stringify({ erro: 'Peso e altura devem ser números finitos válidos.' }, null, 2);
         destacarFaixa('');
         return;
       }
 
+      const endpoint = salvarNoBanco ? '/api/registros' : '/api/imc/calcular';
+      const payload = salvarNoBanco ? { peso, altura, nomePaciente } : { peso, altura };
+
       try {
-        const response = await fetch('/api/imc/calcular', {
+        const response = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ peso, altura })
+          body: JSON.stringify(payload)
         });
 
         const data = await response.json();
@@ -701,14 +785,17 @@
           const percentual = Math.max(0, Math.min(100, (data.imc / 50) * 100));
           scalePointer.style.left = `${percentual}%`;
 
-          httpTag.textContent = `HTTP ${response.status} OK`;
+          httpTag.textContent = response.status === 201 ? 'HTTP 201 CREATED' : `HTTP ${response.status} OK`;
           httpTag.className = 'http-tag http-ok';
           destacarFaixa(data.classificacao);
-          adicionarHistorico(`(${data.peso} kg, ${data.altura} m)`, `IMC ${data.imc.toFixed(2)} • ${data.classificacao}`, true);
+
+          if (salvarNoBanco) {
+            await carregarHistorico();
+          }
         } else {
           resultBox.classList.add('error');
           scaleWrap.style.display = 'none';
-          imcNumber.textContent = '400';
+          imcNumber.textContent = String(response.status);
           imcNumber.style.color = '#dc2626';
           statusPill.textContent = data.tipoExcecao || 'ArgumentException';
           statusPill.style.background = '#dc2626';
@@ -717,13 +804,13 @@
           httpTag.textContent = `HTTP ${response.status} BAD REQUEST`;
           httpTag.className = 'http-tag http-err';
           destacarFaixa('');
-          adicionarHistorico(`(${peso} kg, ${altura} m)`, `ArgumentException (${data.parametro})`, false);
         }
       } catch (err) {
         resultBox.classList.remove('hidden');
         resultBox.classList.add('error');
         scaleWrap.style.display = 'none';
         imcNumber.textContent = 'Offline';
+        imcNumber.style.color = '#dc2626';
         statusPill.textContent = 'Erro de conexão';
         statusPill.style.background = '#dc2626';
         resultMeta.textContent = 'Não foi possível comunicar com o servidor .NET.';
@@ -734,10 +821,11 @@
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      executarCalculo();
+      executarCalculo({ salvarNoBanco: true });
     });
 
     document.getElementById('btnLimpar').addEventListener('click', () => {
+      nomePacienteInput.value = '';
       pesoInput.value = '';
       alturaInput.value = '';
       resultBox.classList.add('hidden');
@@ -749,12 +837,13 @@
       btn.addEventListener('click', () => {
         pesoInput.value = btn.dataset.peso;
         alturaInput.value = btn.dataset.altura;
-        executarCalculo();
+        executarCalculo({ salvarNoBanco: true });
       });
     });
 
-    // Executa o cenário inicial (CT01.2) ao carregar a página
-    executarCalculo();
+    // Executa prévia inicial (sem gravar registro automático) e carrega histórico persistido
+    executarCalculo({ salvarNoBanco: false });
+    carregarHistorico();
   </script>
 </body>
 </html>

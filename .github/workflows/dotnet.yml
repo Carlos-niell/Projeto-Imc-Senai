@@ -1,0 +1,29 @@
+name: Build e Testes (.NET 8)
+
+on:
+  push:
+    branches: [ main, "feat/**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restaurar dependências
+        run: dotnet restore ProjetoIMC.sln
+
+      - name: Compilar solução
+        run: dotnet build ProjetoIMC.sln --no-restore --configuration Release
+
+      - name: Executar testes unitários e de integração
+        run: dotnet test ProjetoIMC.sln --no-build --configuration Release --verbosity normal

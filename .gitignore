@@ -23,3 +23,8 @@ coverage/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Local SQLite database files
+*.db
+*.db-shm
+*.db-wal

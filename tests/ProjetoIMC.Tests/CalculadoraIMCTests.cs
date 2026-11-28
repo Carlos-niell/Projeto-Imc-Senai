@@ -24,6 +24,7 @@ public class CalculadoraIMCTests
     [DataRow(95.0, 1.70, 32.87, DisplayName = "CT01.5 - Obesidade grau I (95 kg, 1,70 m)")]
     [DataRow(110.0, 1.75, 35.92, DisplayName = "CT01.6 - Obesidade grau II (110 kg, 1,75 m)")]
     [DataRow(130.0, 1.70, 44.98, DisplayName = "CT01.7 - Obesidade grau III (130 kg, 1,70 m)")]
+    [DataRow(90.5, 2.00, 22.63, DisplayName = "CT01.8 - Arredondamento ponto médio AwayFromZero (22,625 -> 22,63)")]
     public void CalcularIMC_ComDadosValidos_DeveRetornarValorCorreto(double peso, double altura, double esperado)
     {
         // Act
@@ -38,11 +39,15 @@ public class CalculadoraIMCTests
     [DataRow(0.0, 1.70, "peso", DisplayName = "CT02.1 - Peso igual a zero")]
     [DataRow(-60.0, 1.70, "peso", DisplayName = "CT02.2 - Peso negativo")]
     [DataRow(double.NaN, 1.70, "peso", DisplayName = "CT02.3 - Peso NaN")]
-    [DataRow(double.PositiveInfinity, 1.70, "peso", DisplayName = "CT02.4 - Peso infinito")]
-    [DataRow(70.0, 0.0, "altura", DisplayName = "CT02.5 - Altura igual a zero")]
-    [DataRow(70.0, -1.70, "altura", DisplayName = "CT02.6 - Altura negativa")]
-    [DataRow(70.0, double.NaN, "altura", DisplayName = "CT02.7 - Altura NaN")]
-    [DataRow(70.0, double.PositiveInfinity, "altura", DisplayName = "CT02.8 - Altura infinita")]
+    [DataRow(double.PositiveInfinity, 1.70, "peso", DisplayName = "CT02.4 - Peso infinito positivo")]
+    [DataRow(double.NegativeInfinity, 1.70, "peso", DisplayName = "CT02.5 - Peso infinito negativo")]
+    [DataRow(70.0, 0.0, "altura", DisplayName = "CT02.6 - Altura igual a zero")]
+    [DataRow(70.0, -1.70, "altura", DisplayName = "CT02.7 - Altura negativa")]
+    [DataRow(70.0, double.NaN, "altura", DisplayName = "CT02.8 - Altura NaN")]
+    [DataRow(70.0, double.PositiveInfinity, "altura", DisplayName = "CT02.9 - Altura infinita positiva")]
+    [DataRow(70.0, double.NegativeInfinity, "altura", DisplayName = "CT02.10 - Altura infinita negativa")]
+    [DataRow(double.MaxValue, 0.1, "altura", DisplayName = "CT02.11 - Overflow para infinito no cálculo")]
+    [DataRow(0.001, 10.0, "peso", DisplayName = "CT02.12 - Underflow para zero após arredondamento")]
     public void CalcularIMC_ComEntradasInvalidas_DeveLancarArgumentException(
         double peso,
         double altura,
@@ -122,5 +127,21 @@ public class CalculadoraIMCTests
         // Assert
         Assert.AreEqual(imcEsperado, imc);
         Assert.AreEqual(classificacaoEsperada, classificacao);
+    }
+
+    // CT05 (Fluxo Alternativo) - Propagação de exceção em ObterResultadoCompleto
+    [TestMethod]
+    [DataRow(0.0, 1.75, "peso", DisplayName = "CT05.7 - ObterResultadoCompleto com peso zero")]
+    [DataRow(70.0, -1.75, "altura", DisplayName = "CT05.8 - ObterResultadoCompleto com altura negativa")]
+    public void ObterResultadoCompleto_ComEntradasInvalidas_DevePropagarArgumentException(
+        double peso,
+        double altura,
+        string parametroEsperado)
+    {
+        // Act & Assert
+        var excecao = Assert.ThrowsExactly<ArgumentException>(
+            () => _calculadora.ObterResultadoCompleto(peso, altura));
+
+        Assert.AreEqual(parametroEsperado, excecao.ParamName);
     }
 }
