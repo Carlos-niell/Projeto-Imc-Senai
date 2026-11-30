@@ -9,11 +9,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ProjetoIMC.IntegrationTests;
 
-/// <summary>
 /// Testes de integração ponta a ponta entre a API Web ASP.NET Core e o Entity Framework Core (SQLite).
 /// Valida operações CRUD completas, persistência real no banco de dados, consultas filtradas,
 /// agregações e respostas HTTP para cenários de sucesso e erro.
-/// </summary>
 [TestClass]
 public class RegistrosImcIntegrationTests
 {
