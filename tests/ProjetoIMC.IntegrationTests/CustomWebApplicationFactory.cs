@@ -11,11 +11,9 @@ using ProjetoIMC.Web.Data;
 
 namespace ProjetoIMC.IntegrationTests;
 
-/// <summary>
 /// Fábrica customizada de aplicação ASP.NET Core para testes de integração.
 /// Substitui o banco SQLite em arquivo por um banco SQLite relacional em memória isolado por instância,
 /// garantindo execução rápida, determinística e independente entre testes.
-/// </summary>
 public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
     private readonly SqliteConnection _connection;
@@ -44,10 +42,8 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
         });
     }
 
-    /// <summary>
     /// Executa uma consulta diretamente no ImcDbContext da aplicação de teste
     /// para validar o estado real persistido pelo Entity Framework Core.
-    /// </summary>
     public async Task<T> ConsultarBancoAsync<T>(Func<ImcDbContext, Task<T>> consulta)
     {
         using var scope = Services.CreateScope();
