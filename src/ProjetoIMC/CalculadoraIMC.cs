@@ -2,11 +2,9 @@ using System;
 
 namespace ProjetoIMC;
 
-/// <summary>
 /// Responsável pelo cálculo do Índice de Massa Corporal (IMC) e sua classificação
 /// conforme a tabela oficial da ABESO (Associação Brasileira para o Estudo da Obesidade
 /// e da Síndrome Metabólica).
-/// </summary>
 public class CalculadoraIMC
 {
     public const string AbaixoDoPeso = "Abaixo do peso";
@@ -16,10 +14,8 @@ public class CalculadoraIMC
     public const string ObesidadeGrauII = "Obesidade grau II";
     public const string ObesidadeGrauIII = "Obesidade grau III";
 
-    /// <summary>
     /// Calcula o IMC a partir do peso (em kg) e da altura (em metros),
     /// retornando o resultado arredondado para duas casas decimais.
-    /// </summary>
     public double CalcularIMC(double peso, double altura)
     {
         if (!double.IsFinite(peso) || peso <= 0)
@@ -39,9 +35,7 @@ public class CalculadoraIMC
         return imcArredondado;
     }
 
-    /// <summary>
     /// Classifica um valor numérico de IMC segundo as seis faixas da tabela da ABESO.
-    /// </summary>
     public string ClassificarIMC(double imc)
     {
         if (!double.IsFinite(imc) || imc <= 0)
@@ -65,9 +59,8 @@ public class CalculadoraIMC
         return ObesidadeGrauIII;
     }
 
-    /// <summary>
     /// Executa o cálculo do IMC e retorna simultaneamente o valor numérico e a classificação ABESO.
-    /// </summary>
+    
     public (double Imc, string Classificacao) ObterResultadoCompleto(double peso, double altura)
     {
         double imc = CalcularIMC(peso, altura);
